@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>題11 自助餐成本優化看板</title>
+<meta name="claude:search" content="自助餐剩食成本看板：顯示 12 道菜的剩餘率與月剩食成本、各餐檯區域比較，並有目標剩餘率試算器與依來客數的備餐建議。教學用模擬資料，2026 年 6 至 8 月。類似餐飲成本戰情室、廚房看板。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#F5F1E8;--card:#E8E0CF;--tx:#14213D;--ac:#C2410C;--ok:#1B7F5C;--bar:#14213D;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14213D;--card:#1F3159;--tx:#F5F1E8;--ac:#F28C28;--ok:#4FD1A5;--bar:#F5F1E8}}
+:root[data-theme="dark"]{--bg:#14213D;--card:#1F3159;--tx:#F5F1E8;--ac:#F28C28;--ok:#4FD1A5;--bar:#F5F1E8}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.5}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:0}h2{font-size:20px;margin:28px 0 10px}
+.sub{opacity:.8;font-size:14px;margin:4px 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:var(--card);border-radius:14px;padding:16px}
+.k{font-size:13px;opacity:.85}.v{font-size:32px;font-weight:700;color:var(--ac)}
+.row{display:grid;grid-template-columns:110px 1fr 90px;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.bar{height:16px;background:var(--bar);border-radius:8px;min-width:2px}
+.tabs button,.btn{border:0;border-radius:999px;padding:8px 14px;margin-right:6px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
+.tabs button.on{background:var(--ac);color:#fff}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{padding:8px 6px;text-align:left;border-bottom:1px solid rgba(128,128,128,.35)}
+input[type=range]{width:100%}input[type=number]{font:inherit;width:100px;padding:6px;border-radius:8px;border:1px solid rgba(128,128,128,.6);background:var(--bg);color:var(--tx)}
+.big{font-size:36px;font-weight:700;color:var(--ok)}.note{font-size:12px;opacity:.75;margin-top:24px}
+.hot{color:var(--ac);font-weight:700}
+</style></head><body><main>
+<h1>自助餐成本優化看板</h1>
+<p class="sub">題 11．資料期間 2026 年 6–8 月，12 道代表菜色．教學用模擬資料</p>
+<div class="card" style="margin-bottom:12px"><b>怎麼用：</b>①先看現況（備 100 份，平均 23 份沒人吃）②往下拉「目標剩餘率」滑桿，看每月能省多少錢 ③輸入預估來客數，看明天每道菜該備幾份。</div>
+<div class="kpis">
+<div class="card"><div class="k">每月剩食成本（12 道菜）</div><div class="v" id="k1"></div></div>
+<div class="card"><div class="k">平均剩餘率</div><div class="v">23.2%</div></div>
+<div class="card"><div class="k">菜色數與每客成本相關</div><div class="v">r = −0.16</div><div class="k">p = 0.034，沒有正相關</div></div>
+</div>
+<h2>現在好不好？各餐檯區域月剩食成本</h2><div class="card" id="zones"></div>
+<h2>為什麼？菜色剩食排行</h2>
+<div class="tabs"><button id="t1" class="on">依月剩食金額</button><button id="t2">依剩餘率</button></div>
+<div class="card wrap" style="margin-top:10px"><table><thead><tr><th>菜色</th><th>區域</th><th>單份成本</th><th>剩餘率</th><th>月剩食成本</th></tr></thead><tbody id="tb"></tbody></table></div>
+<h2>接下來做什麼？目標剩餘率試算</h2>
+<div class="card">
+<div>目標剩餘率：<b id="tv">15</b>%（目前約 23%）</div>
+<input type="range" id="tr" min="5" max="23" value="15">
+<div class="k">維持實際取用量不變，每月可少剩食</div><div class="big" id="sv"></div>
+</div>
+<h2>明日備餐建議：來客數決定備幾份</h2>
+<div class="card">預估來客數：<input type="number" id="gu" value="320" min="50" max="700"> 人
+<div id="ps" style="margin-top:12px;font-size:16px"></div>
+<div class="wrap" style="margin-top:10px"><table><thead><tr><th>菜色</th><th>現行每餐備餐</th><th>建議備餐</th><th>差異</th></tr></thead><tbody id="pb"></tbody></table></div>
+<div class="k" style="margin-top:8px">建議份數＝預估來客 × 每客取用份數 ÷（1 − 目標剩餘率），以上表目標剩餘率計算。</div></div>
+<p class="note">資料為教學模擬，不得對外引用為真實營運數字。試算假設取用量不隨備餐量改變，實務上請保留缺菜緩衝。</p>
+</main>
+<script>
+var D=[{"n":"主廚濃湯","z":"湯品區","u":12,"r":22.2,"w":16804,"g":0.25,"p":102.7,"s":[13835,13256,12676,12096,11527,10959,10404,9885,9394,8916,8438,7974,7516,7056,6592,6145,5728,5352,4983]},{"n":"季節時蔬沙拉","z":"沙拉區","u":18,"r":23.5,"w":26604,"g":0.245,"p":102.4,"s":[22191,21311,20434,19561,18691,17853,17026,16201,15404,14627,13882,13145,12409,11684,10963,10257,9567,8873,8201]},{"n":"季節水果塔","z":"甜點區","u":28,"r":24.7,"w":43633,"g":0.243,"p":102.9,"s":[36954,35668,34360,33052,31753,30449,29165,27933,26723,25500,24290,23108,21962,20852,19778,18732,17708,16673,15633]},{"n":"帝王蟹腳","z":"海鮮冷盤區","u":268,"r":20.9,"w":360460,"g":0.26,"p":104.9,"s":[291913,278961,266321,253749,241389,229170,217388,205804,194576,183430,172566,161974,151958,142354,132891,123615,114659,106000,97662]},{"n":"手工提拉米蘇","z":"甜點區","u":32,"r":23.6,"w":46005,"g":0.237,"p":99.2,"s":[38348,36855,35376,33888,32430,30981,29567,28134,26729,25341,24006,22738,21515,20316,19152,18011,16888,15756,14602]},{"n":"松露野菇燉飯","z":"熱食區","u":46,"r":24.2,"w":74259,"g":0.258,"p":108.9,"s":[62281,59923,57596,55331,53172,51065,49034,47009,44985,42945,40937,38924,36919,34948,33035,31142,29254,27366,25563]},{"n":"炙燒和牛","z":"現切現做區","u":182,"r":22.8,"w":261352,"g":0.248,"p":102.5,"s":[216941,208367,199837,191511,183436,175515,167771,159939,151992,143976,136004,128163,120502,113272,106063,98932,91865,85117,78648]},{"n":"烤羊排","z":"熱食區","u":142,"r":23.4,"w":204527,"g":0.241,"p":100.4,"s":[170540,163958,157488,151144,144734,138397,132198,126165,120300,114380,108513,102684,96769,90803,84977,79390,73826,68302,63025]},{"n":"爐烤春雞","z":"熱食區","u":78,"r":23.3,"w":121082,"g":0.261,"p":108.7,"s":[100591,96532,92456,88432,84514,80583,76687,72837,69112,65527,62083,58790,55657,52591,49575,46540,43485,40547,37658]},{"n":"現切烤牛肉","z":"現切現做區","u":96,"r":22.6,"w":143232,"g":0.26,"p":107.5,"s":[118541,113757,109001,104381,99870,95470,91139,86852,82569,78285,74061,69841,65710,61769,57987,54328,50713,47255,43944]},{"n":"生食級鮪魚","z":"海鮮冷盤區","u":155,"r":23.1,"w":229245,"g":0.251,"p":104.3,"s":[190343,182754,175350,167989,160547,153042,145619,138298,131065,123846,116709,109656,102738,95963,89276,82796,76410,70085,63893]},{"n":"鮮凍大明蝦","z":"海鮮冷盤區","u":128,"r":23.2,"w":194347,"g":0.257,"p":106.7,"s":[161500,155163,148833,142648,136603,130641,124719,118976,113343,107742,102232,96900,91790,86808,81842,76917,72144,67434,62975]}];
+var fmt=function(n){return Math.round(n).toLocaleString("en-US")};
+var sortBy="w";
+function $(i){return document.getElementById(i)}
+$("k1").textContent=fmt(D.reduce(function(a,d){return a+d.w},0))+" 元";
+var Z={};D.forEach(function(d){Z[d.z]=(Z[d.z]||0)+d.w});
+var zs=Object.keys(Z).sort(function(a,b){return Z[b]-Z[a]}),mx=Z[zs[0]];
+$("zones").innerHTML=zs.map(function(z){return '<div class="row"><span>'+z+'</span><div class="bar" style="width:'+(Z[z]/mx*100)+'%"></div><span>'+fmt(Z[z])+'</span></div>'}).join("");
+function table(){var a=D.slice().sort(function(x,y){return y[sortBy]-x[sortBy]});
+$("tb").innerHTML=a.map(function(d,i){return '<tr><td>'+(i+1)+'. '+d.n+'</td><td>'+d.z+'</td><td>'+d.u+'</td><td'+(sortBy=="r"&&i<3?' class="hot"':'')+'>'+d.r+'%</td><td'+(sortBy=="w"&&i<3?' class="hot"':'')+'>'+fmt(d.w)+'</td></tr>'}).join("")}
+$("t1").onclick=function(){sortBy="w";$("t1").className="on";$("t2").className="";table()};
+$("t2").onclick=function(){sortBy="r";$("t2").className="on";$("t1").className="";table()};
+function sim(){var t=+$("tr").value;$("tv").textContent=t;
+$("sv").textContent=fmt(D.reduce(function(a,d){return a+d.s[t-5]},0))+" 元／月";
+var g=+$("gu").value||0;
+$("pb").innerHTML=D.map(function(d){var s=Math.ceil(g*d.g/(1-t/100)),df=s-Math.round(d.p);return '<tr><td>'+d.n+'</td><td>'+Math.round(d.p)+'</td><td><b>'+s+'</b></td><td>'+(df>0?"+":"")+df+'</td></tr>'}).join("");var A=0,B=0,C=0;D.forEach(function(d){var s=Math.ceil(g*d.g/(1-t/100));A+=Math.round(d.p);B+=s;C+=(Math.round(d.p)-s)*d.u});$("ps").innerHTML="預估來客 <b>"+g+"</b> 人：現行 12 道菜每餐共備 "+A+" 份，建議備 <b>"+B+"</b> 份，"+(B<=A?"少備 <b>"+(A-B)+"</b> 份，這一餐少備的食材成本約 <b class=\"hot\">"+fmt(C)+"</b> 元":"多備 <b>"+(B-A)+"</b> 份（來客多，備餐要增加）")}
+$("tr").oninput=sim;$("gu").oninput=sim;table();sim();
+</script></body></html>
